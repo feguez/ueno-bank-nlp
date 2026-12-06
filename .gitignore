@@ -1,0 +1,21 @@
+# Local full-text corpus and saved source pages
+ueno_articles.csv
+bcp_*.html
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Local settings and temporary files
+.env
+.env.*
+.vscode/
+.DS_Store
+
+# Quarto working files (keep docs/index.html tracked)
+.quarto/
+_freeze/
+ueno-analysis_files/

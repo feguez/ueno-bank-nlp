@@ -1,0 +1,138 @@
+---
+title: "From Trust to Crisis"
+subtitle: "Multilingual NLP analysis of Ueno Bank's 2026 resolution"
+date: "2026-12-06"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    code-fold: true
+    code-summary: "Show code"
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+jupyter: python3
+---
+
+## Executive summary
+
+On November 2, 2026, the Banco Central del Paraguay (BCP) initiated a resolution process for Ueno Bank. This project studies how coverage and institutional messaging changed around that event using a hand-collected corpus of 22 documents. [Official BCP announcement](https://www.bcp.gov.py/web/institucional/w/banco-central-inicia-el-procedimiento-de-resolucion-de-ueno-bank/).
+
+**Main finding:** Within ABC Color's coverage, vocabulary and themes shift from regulatory scrutiny before the event toward bank resolution and depositor protection afterward. The results describe a small, curated collection of texts; they do not establish causation or adjudicate reported allegations.
+
+## Research question and scope
+
+**How did public communications and news coverage of Ueno Bank change before and after November 2, 2026?**
+
+The corpus includes 11 pre-crisis and 11 post-crisis documents from Ueno Bank, the BCP, ABC Color, and Última Hora. The main quantitative comparisons focus on Spanish-language articles, especially the same-outlet ABC Color subset.
+
+```{python}
+#| echo: false
+import pandas as pd
+
+source_counts = pd.DataFrame({
+    "Source": ["Ueno Bank", "BCP", "ABC Color", "Última Hora", "Total"],
+    "Pre-crisis": [5, 2, 3, 1, 11],
+    "Post-crisis": [0, 3, 4, 4, 11],
+    "Total": [5, 5, 7, 5, 22]
+})
+source_counts
+```
+
+**Languages:** 18 Spanish documents (7 pre-crisis and 11 post-crisis) and 4 English documents (all pre-crisis).
+
+## NLP approach
+
+The original Python analysis (`final-project.py`) performs text cleaning, tokenization, English/Spanish stopword removal, normalized word frequencies, TF-IDF, bigrams, cosine similarity, keyword-in-context checks, and exploratory NMF topic modeling.
+
+This first version of the Quarto report presents **recorded summary results from the local Python analysis**. It does not rerun the entire collection or NLP pipeline. The full article text is deliberately not included in the public repository.
+
+## Finding 1: A shift in narrative frames
+
+After inspecting distinctive vocabulary and original passages, two exploratory keyword groups were defined: **regulatory scrutiny** and **depositor protection**. Frequencies were measured per 1,000 filtered tokens, then averaged across the articles within each period.
+
+```{python}
+#| echo: false
+frame_results = pd.DataFrame({
+    "Narrative frame": ["Regulatory scrutiny", "Depositor protection"],
+    "Pre-crisis": [26.00, 4.74],
+    "Post-crisis": [4.60, 69.37]
+})
+frame_results
+```
+
+```{python}
+#| echo: false
+import matplotlib.pyplot as plt
+
+frame_results.set_index("Narrative frame")["Pre-crisis"].to_frame().join(
+    frame_results.set_index("Narrative frame")["Post-crisis"]
+).plot.bar(figsize=(9, 5), color=["red", "blue"])
+plt.xlabel("Narrative frame")
+plt.ylabel("Mean keyword occurrences per 1,000 filtered tokens")
+plt.title("ABC Color: Narrative framing before vs. after resolution")
+plt.xticks(rotation=0)
+plt.tight_layout()
+plt.show()
+```
+
+The shift is substantial, but these keywords were chosen after exploring the articles. This is an **exploratory framing indicator**, not a validated measurement or a sentiment score.
+
+## Finding 2: Distinctive vocabulary and phrases
+
+ABC Color's pre-crisis articles emphasize terms associated with oversight, reports, ownership, and alleged related-party transactions, including *grupo*, *vázquez*, *informe*, and *supervisión*. Post-crisis articles emphasize *resolución*, *ahorristas*, *garantía*, *plazo*, and *activos*.
+
+Bigram document-frequency analysis found *fondos públicos* in all three pre-crisis ABC Color articles, while *garantía depósitos* and *fondo garantía* each appeared in three of four post-crisis articles. Bigrams were formed **after removing stopwords**, so these pairs may omit connecting words from the original sentences.
+
+## Finding 3: Document similarity
+
+Using TF-IDF and cosine similarity, the mean similarity for pairs of ABC Color articles was:
+
+```{python}
+#| echo: false
+similarity_results = pd.DataFrame({
+    "Comparison": ["Pre vs. Pre", "Post vs. Post", "Pre vs. Post"],
+    "Mean cosine similarity": [0.189, 0.146, 0.101]
+})
+similarity_results
+```
+
+Articles within each period shared more vocabulary on average than articles across periods. Similarity is modest overall, and the comparison uses only seven ABC Color articles.
+
+## Finding 4: Exploratory topic modeling
+
+A three-topic NMF model fitted to 18 Spanish-language documents produced interpretable themes:
+
+```{python}
+#| echo: false
+topic_results = pd.DataFrame({
+    "Theme": ["Bank resolution", "Regulatory scrutiny", "Broader financial stability"],
+    "Pre-crisis": [0, 5, 2],
+    "Post-crisis": [11, 0, 0]
+})
+topic_results
+```
+
+The two broader-financial-stability articles were BCP publications about Paraguay's financial system, not specifically Ueno Bank. The clear separation is descriptive of **this selected sample**, not evidence of predictive accuracy on unseen data.
+
+## Finding 5: Institutional communication
+
+The five pre-crisis Ueno Bank statements stressed customer growth, financial inclusion, regulatory compliance, and institutional credibility. Three post-crisis BCP statements described the resolution process, guarantee payments, and temporary measures for affected businesses.
+
+Both institutions referred to confidence, but with different reference points: **confidence in Ueno Bank** versus **confidence in the wider financial system**. Because the institutions, periods, and languages differ, this is a qualitative comparison rather than a controlled sentiment comparison.
+
+## Limitations
+
+The corpus is small and selectively collected; sources and languages are not balanced across periods. ABC Color's three pre-crisis articles average approximately **1,208 words** compared with **580 words** for its four post-crisis articles. Normalizing term frequencies and averaging across articles helps, but cannot eliminate selection effects. This analysis does not establish cause and effect, statistical significance, or the accuracy of contested allegations.
+
+## Conclusion
+
+Across normalized vocabulary comparisons, TF-IDF, bigrams, document similarity, topic modeling, and contextual reading, the selected articles show a consistent movement from scrutiny of alleged regulatory irregularities to coverage of bank resolution and depositor protection. Additional articles and more systematic sampling would be needed to test how broadly this pattern generalizes.
+
+## Sources and reproducibility
+
+- [BCP: Beginning of the Ueno Bank resolution process](https://www.bcp.gov.py/web/institucional/w/banco-central-inicia-el-procedimiento-de-resolucion-de-ueno-bank/)
+- Original source URLs are retained in the local analysis dataset.
+- The original Python workflow is provided in `final-project.py`.
+- The underlying full-text articles are not redistributed in this repository.
