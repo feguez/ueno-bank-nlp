@@ -1,7 +1,5 @@
 # From Trust to Crisis: An NLP Analysis of Ueno Bank's 2026 Resolution
 
-**Project status:** Initial research release. The analysis and report are being refined.
-
 ## Overview
 
 On **November 2, 2026**, the Banco Central del Paraguay (BCP) initiated a resolution process for Ueno Bank. This project investigates how the language surrounding the bank changed before and after that event, using natural language processing (NLP) techniques on institutional statements and Paraguayan news coverage.
