@@ -106,5 +106,3 @@ The starter Quarto report uses verified summary results from the completed analy
 
 Expand the Quarto narrative with selected figures and source citations, document article selection in more detail, and assess the robustness of the findings to outlet and vocabulary choices.
 
-\---
-
